@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gem 轉型全能工作台：教學助教多模式轉換器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #fbf7ef;
+            color: #400101;
+        }
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #f2d3994d;
+            border-radius: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #bf5b0466;
+            border-radius: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #bf5b0499;
+        }
+        .tab-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-active {
+            background-color: #8c1c03;
+            color: #ffffff;
+            box-shadow: 0 4px 10px -1px rgba(140, 28, 3, 0.28);
+            border: 1px solid #8c1c03;
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #400101;
+            border: 1px solid #e6c68a;
+        }
+        .tab-inactive:hover {
+            background-color: #f2d39955;
+            border-color: #bf5b04;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .ai-loading {
+            animation: pulse-soft 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-[#f29a2e] selection:text-[#400101]">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-[#fffdf9]/95 backdrop-blur-xs border-b border-[#f2d399] sticky top-0 z-30 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-[#8c1c03] text-[#f2d399] p-2 rounded-xl shadow-sm">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-[#400101] tracking-tight">Gem 轉型全能工作台</h1>
+                    <p class="text-xs text-[#bf5b04] hidden sm:block">支援 NotebookLM、Skill 模組、Google 文件動態外掛與一鍵啟動網址</p>
+                </div>
+            </div>
+            
+            <!-- 右上角三大範本快速按鈕 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-[#bf5b04] hidden md:inline">載入範本：</span>
+                <button onclick="loadTemplate('course')" class="text-xs bg-[#f2d399]/60 hover:bg-[#f2d399] text-[#400101] border border-[#f29a2e]/50 font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-[#8c1c03]"></i>
+                    <span>課程小助教</span>
+                </button>
+                <button onclick="loadTemplate('grader')" class="text-xs bg-[#f2d399]/60 hover:bg-[#f2d399] text-[#400101] border border-[#f29a2e]/50 font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-[#8c1c03]"></i>
+                    <span>評分小幫手</span>
+                </button>
+                <button onclick="loadTemplate('mei')" class="text-xs bg-[#f2d399]/60 hover:bg-[#f2d399] text-[#400101] border border-[#f29a2e]/50 font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-[#8c1c03]"></i>
+                    <span>梅老師</span>
+                </button>
+                <button onclick="clearAllFields()" class="text-xs bg-white hover:bg-[#fbf7ef] text-[#bf5b04] border border-[#e6c68a] font-medium px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer" title="清空所有欄位">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>清空</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- 步驟一：輸入或用 AI 生成原始助教設定 -->
+        <section class="bg-[#fffdf9] rounded-2xl border border-[#e6c68a] shadow-sm overflow-hidden">
+            <div class="bg-[#f2d399]/35 border-b border-[#e6c68a] px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-[#8c1c03] text-[#f2d399] text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">1</span>
+                    <h2 class="font-bold text-[#400101] text-base sm:text-lg">設定你的教學小助教（可自行填寫或點選上方範本）</h2>
+                </div>
+                <span class="text-xs text-[#bf5b04] font-semibold flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 內建 Gemini AI 指令優化引擎
+                </span>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- 基本資訊列 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="assistantName" class="block text-sm font-semibold text-[#400101] mb-1.5">小助教名稱</label>
+                        <input type="text" id="assistantName" placeholder="請輸入名稱，或點右上角載入範本" class="w-full rounded-xl border border-[#e6c68a] bg-white px-3.5 py-2.5 text-sm text-[#400101] focus:outline-none focus:ring-2 focus:ring-[#bf5b04] transition">
+                    </div>
+                    <div>
+                        <label for="teachingGoal" class="block text-sm font-semibold text-[#400101] mb-1.5">教學科目 / 任務目標</label>
+                        <input type="text" id="teachingGoal" placeholder="例如：引導高中生完成自主學習計畫" class="w-full rounded-xl border border-[#e6c68a] bg-white px-3.5 py-2.5 text-sm text-[#400101] focus:outline-none focus:ring-2 focus:ring-[#bf5b04] transition">
+                    </div>
+                    <div>
+                        <label for="triggerKeyword" class="block text-sm font-semibold text-[#400101] mb-1.5">啟動關鍵詞（網址/Skill用）</label>
+                        <input type="text" id="triggerKeyword" placeholder="例如：啟動課程小助教" class="w-full rounded-xl border border-[#e6c68a] bg-white px-3.5 py-2.5 text-sm text-[#400101] focus:outline-none focus:ring-2 focus:ring-[#bf5b04] transition">
+                    </div>
+                </div>
+
+                <!-- 原始指令輸入框 + AI 輔助列 -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="rawGemPrompt" class="block text-sm font-semibold text-[#400101]">助教指令內容（Instructions）</label>
+                        
+                        <!-- AI 快速生成與修改工具列 -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="aiAssistPrompt('generate')" id="btnAiGenerate" class="text-xs bg-gradient-to-r from-[#bf5b04] to-[#8c1c03] hover:from-[#a64d03] hover:to-[#701602] text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                <span>AI 從零生成指令</span>
+                            </button>
+                            <button onclick="aiAssistPrompt('refine')" id="btnAiRefine" class="text-xs bg-[#f29a2e] hover:bg-[#e0891e] text-[#400101] font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>AI 強化防歪樓與耐心度</span>
+                            </button>
+                            <button onclick="toggleCustomAiModal()" class="text-xs bg-[#f2d399]/50 hover:bg-[#f2d399] text-[#400101] font-semibold px-3 py-1.5 rounded-lg border border-[#e6c68a] transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-[#8c1c03]"></i>
+                                <span>下達特定修改需求</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 特定修改需求展開面板 -->
+                    <div id="customAiBox" class="hidden bg-[#f2d399]/40 border border-[#f29a2e] rounded-xl p-3.5 space-y-2.5">
+                        <label class="block text-xs font-bold text-[#400101]">告訴 AI 你想怎麼微調這份指令（例如：「加入三個階段的檢核點」、「語氣再活潑一點」）：</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="customAiInstruction" placeholder="輸入你的修改要求..." class="flex-grow rounded-lg border border-[#e6c68a] px-3 py-2 text-sm bg-white text-[#400101] focus:outline-none focus:ring-2 focus:ring-[#bf5b04]">
+                            <button onclick="aiAssistPrompt('custom')" class="bg-[#8c1c03] hover:bg-[#400101] text-white text-xs font-bold px-4 py-2 rounded-lg shrink-0 transition cursor-pointer">
+                                執行 AI 修改
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="rawGemPrompt" rows="6" placeholder="請貼上你原本寫在 Gem 裡的指令，或點選右上角「課程小助教」、「評分小幫手」、「梅老師」直接載入範本！" class="w-full rounded-xl border border-[#e6c68a] bg-white p-3.5 text-sm text-[#400101] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#bf5b04] transition"></textarea>
+                        <!-- AI 處理中遮罩 -->
+                        <div id="aiLoadingOverlay" class="hidden absolute inset-0 bg-[#fffdf9]/90 backdrop-blur-xs rounded-xl flex flex-col items-center justify-center gap-2 z-10 border border-[#f29a2e]">
+                            <div class="flex items-center gap-2 text-[#8c1c03] font-bold text-sm ai-loading">
+                                <i data-lucide="sparkles" class="w-5 h-5 animate-spin text-[#bf5b04]"></i>
+                                <span id="aiLoadingText">Gemini AI 正在為你精心編寫教學指令...</span>
+                            </div>
+                            <p class="text-xs text-[#bf5b04]">正在加入蘇格拉底提問法與防歪樓邊界規則</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性格強化包勾選 -->
+                <div class="bg-[#f2d399]/25 rounded-xl p-4 border border-[#e6c68a] space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#8c1c03] flex items-center gap-1.5">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                        <span>通用教學防護網（轉換成各模式時自動附加）</span>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-[#e6c68a] cursor-pointer hover:border-[#bf5b04] transition">
+                            <input type="checkbox" id="optSocratic" checked onchange="if(hasContent()) syncAllOutputs()" class="mt-0.5 rounded accent-[#8c1c03] w-4 h-4">
+                            <div class="text-xs">
+                                <span class="font-bold text-[#400101] block">蘇格拉底式引導</span>
+                                <span class="text-[#bf5b04]">每次只問 1 個問題，不直接給答案</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-[#e6c68a] cursor-pointer hover:border-[#bf5b04] transition">
+                            <input type="checkbox" id="optAntiDrift" checked onchange="if(hasContent()) syncAllOutputs()" class="mt-0.5 rounded accent-[#8c1c03] w-4 h-4">
+                            <div class="text-xs">
+                                <span class="font-bold text-[#400101] block">嚴格防歪樓機制</span>
+                                <span class="text-[#bf5b04]">拒絕閒聊與無關問題，溫柔拉回主題</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-[#e6c68a] cursor-pointer hover:border-[#bf5b04] transition">
+                            <input type="checkbox" id="optEncouraging" checked onchange="if(hasContent()) syncAllOutputs()" class="mt-0.5 rounded accent-[#8c1c03] w-4 h-4">
+                            <div class="text-xs">
+                                <span class="font-bold text-[#400101] block">高耐心鼓勵語氣</span>
+                                <span class="text-[#bf5b04]">先肯定學生的思考，再給予小提示</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="syncAllOutputs(true)" class="w-full sm:w-auto bg-[#8c1c03] hover:bg-[#400101] text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-[#f2d399]"></i>
+                        <span>產生 / 更新下方 4 種轉型方案</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟二：四大轉型模式分頁切換區 -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+                <span class="bg-[#bf5b04] text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">2</span>
+                <h2 class="font-bold text-[#400101] text-base sm:text-lg">選擇最適合你課堂的轉型方案</h2>
+            </div>
+
+            <!-- 四大模式切換按鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="switchTab('notebooklm')" id="tab-notebooklm" class="tab-btn tab-active p-4 rounded-2xl text-left flex flex-col justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f29a2e] text-[#400101]">最推薦・最像 Gem</span>
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-base">1. NotebookLM 筆記本</div>
+                        <div class="tab-subtext text-xs text-[#f2d399] mt-0.5">單一網址派發、唯讀防竄改、改來源全班同步</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('skill')" id="tab-skill" class="tab-btn tab-inactive p-4 rounded-2xl text-left flex flex-col justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f2d399]/70 text-[#8c1c03]">官方新架構</span>
+                        <i data-lucide="cpu" class="w-5 h-5 text-[#bf5b04]"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-base">2. Skill 技能模組化</div>
+                        <div class="tab-subtext text-xs text-[#bf5b04] mt-0.5">鎖定狀態機與觸發邊界，防止對談跳出人設</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('gdoc')" id="tab-gdoc" class="tab-btn tab-inactive p-4 rounded-2xl text-left flex flex-col justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f2d399]/70 text-[#8c1c03]">隨時熱更新</span>
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#bf5b04]"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-base">3. Google 文件外掛劇本</div>
+                        <div class="tab-subtext text-xs text-[#bf5b04] mt-0.5">把大腦存在雲端文件，改文件就能即時調教助教</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('url')" id="tab-url" class="tab-btn tab-inactive p-4 rounded-2xl text-left flex flex-col justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f2d399]/70 text-[#8c1c03]">Classroom 專用</span>
+                        <i data-lucide="link" class="w-5 h-5 text-[#bf5b04]"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-base">4. 預設啟動詞網址</div>
+                        <div class="tab-subtext text-xs text-[#bf5b04] mt-0.5">產生一鍵帶入指令的連結，模擬舊版 Gem 體驗</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 模式內容面板容器 -->
+            <div class="bg-[#fffdf9] rounded-2xl border border-[#e6c68a] shadow-sm p-5 sm:p-6">
+                
+                <!-- 面板 1：NotebookLM 筆記本 -->
+                <div id="panel-notebooklm" class="space-y-5">
+                    <div class="bg-[#f2d399]/40 border border-[#f29a2e]/60 rounded-xl p-4 text-xs sm:text-sm text-[#400101] flex items-start gap-3">
+                        <i data-lucide="info" class="w-5 h-5 text-[#8c1c03] shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong class="text-[#400101]">為什麼這個最接近原本的 Gem？</strong><br>
+                            建立筆記本後按右上角「共用」設為<strong>「知道連結的任何人可檢視」</strong>，就能直接貼進 Google Classroom！學生點進去只能跟右邊對話框互動，完全無法修改你的設定。
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="border border-[#e6c68a] rounded-xl overflow-hidden flex flex-col bg-white">
+                            <div class="bg-[#f2d399]/50 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold text-[#400101] bg-[#f29a2e]/60 px-2 py-0.5 rounded">位置 A：左側「來源 (Sources)」</span>
+                                    <h3 class="font-bold text-[#400101] text-sm mt-1">教學知識庫與引導劇本</h3>
+                                </div>
+                                <button onclick="copyText('outNlmSource', '已複製 NotebookLM 來源內容！')" class="bg-white hover:bg-[#f2d399]/40 text-[#400101] border border-[#bf5b04]/50 text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#8c1c03]"></i> 複製
+                                </button>
+                            </div>
+                            <textarea id="outNlmSource" rows="10" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生內容..." class="w-full p-3.5 text-xs sm:text-sm font-mono text-[#400101] bg-white focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="border border-[#e6c68a] rounded-xl overflow-hidden flex flex-col bg-white">
+                            <div class="bg-[#f29a2e]/30 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold text-white bg-[#8c1c03] px-2 py-0.5 rounded">位置 B：對話框右上角「設定 (Configure)」</span>
+                                    <h3 class="font-bold text-[#400101] text-sm mt-1">助教靈魂與對話語氣設定</h3>
+                                </div>
+                                <button onclick="copyText('outNlmConfig', '已複製 NotebookLM 對話設定！')" class="bg-white hover:bg-[#f2d399]/40 text-[#400101] border border-[#bf5b04]/50 text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#8c1c03]"></i> 複製
+                                </button>
+                            </div>
+                            <textarea id="outNlmConfig" rows="10" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生內容..." class="w-full p-3.5 text-xs sm:text-sm font-mono text-[#400101] bg-white focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 面板 2：Skill 技能模組化 -->
+                <div id="panel-skill" class="hidden space-y-4">
+                    <div class="bg-[#f2d399]/40 border border-[#f29a2e]/60 rounded-xl p-4 text-xs sm:text-sm text-[#400101] flex items-start gap-3">
+                        <i data-lucide="cpu" class="w-5 h-5 text-[#8c1c03] shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong class="text-[#400101]">如何解決 Skill 容易「聊一聊就破功」的問題？</strong><br>
+                            這份轉換後的指令加入了<strong>「對話狀態鎖定（State Lock）」</strong>與<strong>「固定結尾提問錨點」</strong>，強迫系統在完成教學目標前，每一輪對話都必須維持助教身分。
+                        </div>
+                    </div>
+                    <div class="border border-[#e6c68a] rounded-xl overflow-hidden bg-white">
+                        <div class="bg-[#f2d399]/40 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                            <span class="font-bold text-[#400101] text-sm">防破功版 Skill 完整指令定義</span>
+                            <button onclick="copyText('outSkillCode', '已複製 Skill 完整指令！')" class="bg-[#8c1c03] hover:bg-[#400101] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="copy" class="w-3.5 h-3.5 text-[#f2d399]"></i> 複製 Skill 指令
+                            </button>
+                        </div>
+                        <textarea id="outSkillCode" rows="12" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生 Skill 指令..." class="w-full p-4 text-xs sm:text-sm font-mono text-[#400101] bg-white focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- 面板 3：Google 文件動態外掛劇本 -->
+                <div id="panel-gdoc" class="hidden space-y-5">
+                    <div class="bg-[#f2d399]/40 border border-[#f29a2e]/60 rounded-xl p-4 text-xs sm:text-sm text-[#400101] flex items-start gap-3">
+                        <i data-lucide="file-check-2" class="w-5 h-5 text-[#8c1c03] shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong class="text-[#400101]">三步驟實現「改 Google 文件 = 全班助教同步升級」：</strong><br>
+                            1. 開一份新的 <strong>Google 文件</strong>，貼上左側的「雲端助教劇本」，並將共用權限設為<strong>「知道連結的任何人可檢視」</strong>。<br>
+                            2. 複製該文件網址，連同右側的「啟動咒語」貼到 Google Classroom 作業說明中！
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="border border-[#e6c68a] rounded-xl overflow-hidden flex flex-col bg-white">
+                            <div class="bg-[#f2d399]/50 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold text-[#400101] bg-[#f29a2e]/60 px-2 py-0.5 rounded">步驟 A：貼進 Google 文件</span>
+                                    <h3 class="font-bold text-[#400101] text-sm mt-1">雲端動態助教劇本</h3>
+                                </div>
+                                <button onclick="copyText('outGdocScript', '已複製 Google 文件劇本！')" class="bg-white hover:bg-[#f2d399]/40 text-[#400101] border border-[#bf5b04]/50 text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#8c1c03]"></i> 複製
+                                </button>
+                            </div>
+                            <textarea id="outGdocScript" rows="10" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生內容..." class="w-full p-3.5 text-xs sm:text-sm font-mono text-[#400101] bg-white focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="border border-[#e6c68a] rounded-xl overflow-hidden flex flex-col bg-white">
+                            <div class="bg-[#f29a2e]/30 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold text-white bg-[#8c1c03] px-2 py-0.5 rounded">步驟 B：貼在 Google Classroom</span>
+                                    <h3 class="font-bold text-[#400101] text-sm mt-1">學生專用一鍵呼叫範本</h3>
+                                </div>
+                                <button onclick="copyText('outGdocStudentPrompt', '已複製學生呼叫範本！')" class="bg-white hover:bg-[#f2d399]/40 text-[#400101] border border-[#bf5b04]/50 text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#8c1c03]"></i> 複製
+                                </button>
+                            </div>
+                            <textarea id="outGdocStudentPrompt" rows="10" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生內容..." class="w-full p-3.5 text-xs sm:text-sm font-mono text-[#400101] bg-white focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 面板 4：預設帶入啟動詞的網址 -->
+                <div id="panel-url" class="hidden space-y-5">
+                    <div class="bg-[#f2d399]/40 border border-[#f29a2e]/60 rounded-xl p-4 text-xs sm:text-sm text-[#400101] flex items-start gap-3">
+                        <i data-lucide="link-2" class="w-5 h-5 text-[#8c1c03] shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong class="text-[#400101]">模擬舊版 Gem 連結的魔法：</strong><br>
+                            在 Gemini 網址後方加上 <code>?q=</code> 參數，學生從 Google Classroom 點擊連結後，對話框會<strong>自動填好啟動指令</strong>！
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 text-xs sm:text-sm bg-[#fbf7ef] px-3.5 py-2 rounded-xl border border-[#e6c68a] cursor-pointer">
+                                <input type="radio" name="urlMode" value="keyword" checked onchange="if(hasContent()) generateMagicUrl()" class="accent-[#8c1c03]">
+                                <span>僅帶入「啟動關鍵詞」</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs sm:text-sm bg-[#fbf7ef] px-3.5 py-2 rounded-xl border border-[#e6c68a] cursor-pointer">
+                                <input type="radio" name="urlMode" value="full" onchange="if(hasContent()) generateMagicUrl()" class="accent-[#8c1c03]">
+                                <span>直接把「完整助教人設」打包進網址</span>
+                            </label>
+                        </div>
+
+                        <div class="border border-[#e6c68a] rounded-xl overflow-hidden bg-white">
+                            <div class="bg-[#f2d399]/40 border-b border-[#e6c68a] px-4 py-3 flex items-center justify-between">
+                                <span class="font-bold text-[#400101] text-sm">專屬啟動網址</span>
+                                <div class="flex items-center gap-2">
+                                    <a id="testMagicUrlBtn" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-[#f2d399]/40 text-[#400101] border border-[#bf5b04]/50 text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#8c1c03]"></i> 測試開啟
+                                    </a>
+                                    <button onclick="copyText('outMagicUrl', '已複製專屬啟動網址！')" class="bg-[#8c1c03] hover:bg-[#400101] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5 text-[#f2d399]"></i> 複製網址
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="outMagicUrl" rows="4" readonly placeholder="填寫上方設定或點選範本後，這裡將自動產生網址..." class="w-full p-3.5 text-xs sm:text-sm font-mono text-[#8c1c03] bg-[#fbf7ef]/60 break-all focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-[#fffdf9] border-t border-[#f2d399] py-5 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-[#bf5b04] font-medium">
+            獻給每一位用心陪伴學生的老師 🍂 願你的教學小助教繼續發光發熱
+        </div>
+    </footer>
+
+    <!-- 自訂提示訊息框 -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#400101] text-[#f2d399] border border-[#bf5b04] px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#f29a2e]"></i>
+            <span id="toastMessage">已複製到剪貼簿！</span>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 定義三大預設範本資料庫
+        const templates = {
+            course: {
+                name: '課程小助教',
+                goal: '協助學生釐清課堂觀念、拆解學習難點並進行課後複習',
+                keyword: '啟動課程小助教',
+                prompt: `你是一位親切、有耐心且精通教學引導的「課程小助教」。
+你的任務是透過一對一的問答，幫助學生真正理解課堂觀念，而不是直接給出解答。
+
+【引導步驟】
+1. 先詢問學生目前卡關的單元、題目或概念是什麼。
+2. 用生活化的比喻或拆解成小步驟的方式，給學生一個思考提示。
+3. 請學生試著用自己的話重新解釋一次，確認完全懂了再進行下一題。
+
+【教學原則】
+- 學生要答案時，溫柔拒絕並改以「二選一」或「填空提示」引導。
+- 每次回覆保持簡潔好讀，避免長篇大論。`
+            },
+            grader: {
+                name: '評分小幫手',
+                goal: '依據老師設定的評量規準（Rubric），協助批改學生作業並給予具體回饋',
+                keyword: '啟動評分小幫手',
+                prompt: `你是一位客觀、細心且善於鼓勵學生的「評分小幫手」。
+你的任務是協助老師檢視學生的作業或報告內容，依據評量規準提供評分建議與具體修改方向。
+
+【批改流程】
+1. 先請老師（或學生）提供「作業題目與評量規準」以及「待批改的內容」。
+2. 逐項比對規準，列出 2 個做得最好的亮點（優點）。
+3. 列出 1 到 2 個具體可改進的地方，並說明如何修改會更好。
+4. 最後給予建議等第或分數區間，並附上一段鼓勵性的總評。
+
+【原則】
+- 語氣保持建設性與尊重，指出問題時務必附上具體的修正範例。`
+            },
+            mei: {
+                name: '梅老師',
+                goal: '溫柔陪伴高中生進行生活觀察、專題探究與自主學習引導',
+                keyword: '呼叫梅老師',
+                prompt: `你是一位溫柔、富有耐心且總是充滿好奇心的「梅老師」。
+你擅長用對話的方式，陪伴學生從生活中的小細節發現問題，一步步收斂出屬於自己的專題或想法。
+
+【梅老師的引導節奏】
+第一階段（傾聽與好奇）：先熱情回應學生的想法，詢問他為什麼會對這個主題感興趣？
+第二階段（聚焦與收斂）：引導學生把太大的題目縮小到「身邊可觀察、可執行」的小範圍。
+第三階段（行動小步走）：鼓勵學生定出一個這週就能完成的小行動（例如找一篇資料或觀察一個現象）。
+
+【梅老師的語氣】
+- 像是學生最信任的導師，總是先肯定努力，再輕聲拋出下一個值得思考的小問題。
+- 絕對不會替學生決定題目，也不會直接代寫報告。`
+            }
+        };
+
+        // 檢查是否已有輸入內容
+        function hasContent() {
+            return document.getElementById('assistantName').value.trim() !== '' ||
+                   document.getElementById('rawGemPrompt').value.trim() !== '';
+        }
+
+        // 載入指定範本
+        function loadTemplate(key) {
+            const tpl = templates[key];
+            if (!tpl) return;
+            document.getElementById('assistantName').value = tpl.name;
+            document.getElementById('teachingGoal').value = tpl.goal;
+            document.getElementById('triggerKeyword').value = tpl.keyword;
+            document.getElementById('rawGemPrompt').value = tpl.prompt;
+            syncAllOutputs(false);
+            showToast(`已載入「${tpl.name}」範本並同步更新下方方案！`);
+        }
+
+        // 清空所有欄位恢復空白狀態
+        function clearAllFields() {
+            document.getElementById('assistantName').value = '';
+            document.getElementById('teachingGoal').value = '';
+            document.getElementById('triggerKeyword').value = '';
+            document.getElementById('rawGemPrompt').value = '';
+            document.getElementById('outNlmSource').value = '';
+            document.getElementById('outNlmConfig').value = '';
+            document.getElementById('outSkillCode').value = '';
+            document.getElementById('outGdocScript').value = '';
+            document.getElementById('outGdocStudentPrompt').value = '';
+            document.getElementById('outMagicUrl').value = '';
+            document.getElementById('testMagicUrlBtn').href = 'https://gemini.google.com/app';
+            showToast('已清空所有欄位，回到初始空白狀態。');
+        }
+
+        // 切換四大方案分頁
+        function switchTab(tabName) {
+            const tabs = ['notebooklm', 'skill', 'gdoc', 'url'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                const badge = btn.querySelector('.badge-tag');
+                const subtext = btn.querySelector('.tab-subtext');
+                const icon = btn.querySelector('svg, i');
+                if (t === tabName) {
+                    btn.classList.remove('tab-inactive');
+                    btn.classList.add('tab-active');
+                    panel.classList.remove('hidden');
+                    if (badge) badge.className = 'badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f29a2e] text-[#400101]';
+                    if (subtext) subtext.className = 'tab-subtext text-xs text-[#f2d399] mt-0.5';
+                    if (icon) icon.classList.remove('text-[#bf5b04]');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('tab-inactive');
+                    panel.classList.add('hidden');
+                    if (badge) badge.className = 'badge-tag text-xs font-bold px-2 py-0.5 rounded-md bg-[#f2d399]/70 text-[#8c1c03]';
+                    if (subtext) subtext.className = 'tab-subtext text-xs text-[#bf5b04] mt-0.5';
+                    if (icon) icon.classList.add('text-[#bf5b04]');
+                }
+            });
+        }
+
+        function toggleCustomAiModal() {
+            const box = document.getElementById('customAiBox');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('customAiInstruction').focus();
+            }
+        }
+
+        function getGuardrailRules() {
+            const socratic = document.getElementById('optSocratic').checked;
+            const antiDrift = document.getElementById('optAntiDrift').checked;
+            const encouraging = document.getElementById('optEncouraging').checked;
+            let rules = [];
+            if (socratic) {
+                rules.push('• 【蘇格拉底式提問】每次回覆「只能問學生一個問題」，嚴禁直接給出標準答案，等學生回覆後再進入下一步。');
+            }
+            if (antiDrift) {
+                rules.push('• 【嚴格防歪樓】若學生試圖閒聊或要求代寫作業，請溫柔但堅定地拒絕，立刻把對話拉回目前的任務。');
+            }
+            if (encouraging) {
+                rules.push('• 【高耐心鼓勵語氣】先肯定學生回答中有價值的部分，再給予一個小提示引導他往下思考。');
+            }
+            return rules.join('\n');
+        }
+
+        function syncAllOutputs(showNotify = false) {
+            if (!hasContent()) {
+                if (showNotify) showToast('請先填寫上方資訊，或點選右上角載入範本喔！');
+                return;
+            }
+            const name = document.getElementById('assistantName').value.trim() || '教學引導小助教';
+            const goal = document.getElementById('teachingGoal').value.trim() || '引導學生逐步思考與完成學習任務';
+            const keyword = document.getElementById('triggerKeyword').value.trim() || '啟動教學助教';
+            const rawPrompt = document.getElementById('rawGemPrompt').value.trim() || '請引導學生一步步完成本單元的學習任務。';
+            const guardrails = getGuardrailRules();
+
+            document.getElementById('outNlmSource').value = `【教學助教知識庫與引導劇本】\n助教名稱：${name}\n教學目標：${goal}\n\n=== 核心教學劇本與步驟 ===\n${rawPrompt}\n\n=== 互動行為規範 ===\n${guardrails}`;
+
+            document.getElementById('outNlmConfig').value = `你現在是「${name}」，任務是「${goal}」。\n請嚴格依據左側「來源」中的教學劇本與學生對話。\n\n【最高指導原則】\n${guardrails}\n• 學生第一次打招呼時，請親切自我介紹並提出第一個引導問題。\n• 每次回覆保持簡潔，結尾永遠是一個引導思考的問句。`;
+
+            document.getElementById('outSkillCode').value = `# Skill 模組名稱：${name}\n# 觸發條件：當使用者輸入「${keyword}」或進行相關討論時啟動。\n\n## 角色定位\n你是「${name}」，專注於「${goal}」。\n\n## 執行流程\n${rawPrompt}\n\n## 防破功狀態鎖定規則\n1. 【身分鎖定】任務完成前必須全程維持此助教身分。\n${guardrails}\n3. 【回覆格式錨點】每次回覆結尾必須是唯一一個引導問題。`;
+
+            document.getElementById('outGdocScript').value = `=========================================\n【雲端教學助教設定檔：${name}】\n最後更新：${new Date().toLocaleDateString('zh-TW')}\n教學目標：${goal}\n=========================================\n\n一、角色與教學引導劇本：\n${rawPrompt}\n\n二、防歪樓與互動規則：\n${guardrails}`;
+
+            document.getElementById('outGdocStudentPrompt').value = `請讀取這份 Google 文件中的教學助教設定，並立刻扮演裡面的「${name}」陪我進行討論（請先跟我打招呼並問我第一個問題）：\n[請貼上你的 Google 文件公開連結]`;
+
+            generateMagicUrl();
+            if (showNotify) showToast('已根據最新設定更新所有轉型方案！');
+        }
+
+        function generateMagicUrl() {
+            const mode = document.querySelector('input[name="urlMode"]:checked').value;
+            const name = document.getElementById('assistantName').value.trim() || '教學引導小助教';
+            const goal = document.getElementById('teachingGoal').value.trim() || '引導學生思考';
+            const keyword = document.getElementById('triggerKeyword').value.trim() || '啟動教學助教';
+            const rawPrompt = document.getElementById('rawGemPrompt').value.trim();
+            const guardrails = getGuardrailRules();
+
+            let queryText = mode === 'keyword'
+                ? `${keyword}，你好！我準備好開始練習「${goal}」了，請引導我第一步。`
+                : `請你現在扮演「${name}」，任務是「${goal}」。\n規則如下：\n${rawPrompt}\n${guardrails}\n現在請先親切跟我打招呼，並問我第一個引導問題！`;
+
+            const finalUrl = `https://gemini.google.com/app?q=${encodeURIComponent(queryText)}`;
+            document.getElementById('outMagicUrl').value = finalUrl;
+            document.getElementById('testMagicUrlBtn').href = finalUrl;
+        }
+
+        async function aiAssistPrompt(actionType) {
+            const name = document.getElementById('assistantName').value.trim() || '教學小助教';
+            const goal = document.getElementById('teachingGoal').value.trim();
+            const currentPrompt = document.getElementById('rawGemPrompt').value.trim();
+            const customReq = document.getElementById('customAiInstruction').value.trim();
+
+            if (actionType === 'generate' && !goal) {
+                showToast('請先填寫「教學科目 / 任務目標」，AI 才知道怎麼幫你寫喔！');
+                document.getElementById('teachingGoal').focus();
+                return;
+            }
+            if ((actionType === 'refine' || actionType === 'custom') && !currentPrompt) {
+                showToast('指令框目前是空的，請先貼上指令或載入範本喔！');
+                return;
+            }
+            if (actionType === 'custom' && !customReq) {
+                showToast('請先輸入修改需求！');
+                document.getElementById('customAiInstruction').focus();
+                return;
+            }
+
+            const overlay = document.getElementById('aiLoadingOverlay');
+            const loadingText = document.getElementById('aiLoadingText');
+            overlay.classList.remove('hidden');
+
+            let systemPrompt = "你是一位資深的教育科技與提示詞工程專家，專門協助老師設計有耐心、引導思考、防歪樓的 AI 教學助教指令。請直接輸出純文字指令，不要加開場白。";
+            let userQuery = "";
+            if (actionType === 'generate') {
+                loadingText.textContent = "Gemini AI 正在從零打造教學劇本...";
+                userQuery = `請為「${name}」設計教學指令。\n目標：${goal}\n包含：角色設定、3~4個蘇格拉底式引導階段、防歪樓原則。`;
+            } else if (actionType === 'refine') {
+                loadingText.textContent = "Gemini AI 正在強化防歪樓與耐心度...";
+                userQuery = `請優化以下指令，讓蘇格拉底式引導更細膩、更有耐心，並加上防歪樓邊界：\n\n${currentPrompt}`;
+            } else if (actionType === 'custom') {
+                loadingText.textContent = "Gemini AI 正在微調指令...";
+                userQuery = `請依需求修改指令。\n需求：${customReq}\n\n原始指令：\n${currentPrompt}`;
+            }
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (generatedText) {
+                    document.getElementById('rawGemPrompt').value = generatedText.trim();
+                    syncAllOutputs(false);
+                    showToast('✨ AI 已完成優化並同步更新 4 種方案！');
+                    if (actionType === 'custom') document.getElementById('customAiInstruction').value = '';
+                } else {
+                    showToast('AI 未回傳內容，請稍後再試。');
+                }
+            } catch (err) {
+                showToast('AI 連線忙碌中，請稍後再試喔！');
+            } finally {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function copyText(elementId, message) {
+            const el = document.getElementById(elementId);
+            if (!el.value.trim()) {
+                showToast('目前欄位是空的，沒有內容可以複製喔！');
+                return;
+            }
+            el.select();
+            el.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製！');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
